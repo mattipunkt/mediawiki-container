@@ -1,0 +1,75 @@
+
+name: Build MediaWiki Image
+
+on:
+  schedule:
+    - cron: "17 */6 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - Dockerfile
+      - .github/workflows/build.yml
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Check MediaWiki base image digest
+        id: upstream
+        run: |
+          docker buildx imagetools inspect docker.io/library/mediawiki:latest > inspect.txt
+          DIGEST=$(awk '/^Digest:/ {print $2; exit}' inspect.txt)
+
+          if [ -z "$DIGEST" ]; then
+            echo "Could not determine MediaWiki image digest"
+            exit 1
+          fi
+
+          echo "digest=$DIGEST" >> "$GITHUB_OUTPUT"
+          echo "MediaWiki latest digest: $DIGEST"
+
+      - name: Check whether this digest was already built
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          path: .mediawiki-base-digest
+          key: mediawiki-latest-${{ steps.upstream.outputs.digest }}
+
+      - name: Log in to GitHub Container Registry
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name != 'schedule'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push
+        if: steps.cache.outputs.cache-hit != 'true' || github.event_name != 'schedule'
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          pull: true
+          tags: ghcr.io/mattipunkt/mediawiki:latest
+
+      - name: Save processed digest
+        if: success() && steps.cache.outputs.cache-hit != 'true'
+        run: echo "${{ steps.upstream.outputs.digest }}" > .mediawiki-base-digest
+
+      - name: Cache processed digest
+        if: success() && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .mediawiki-base-digest
+          key: mediawiki-latest-${{ steps.upstream.outputs.digest }}
