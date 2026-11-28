@@ -3,7 +3,7 @@ name: Build MediaWiki Image
 
 on:
   schedule:
-    - cron: "17 */6 * * *"
+    - cron: "0 2 * * *"
   workflow_dispatch:
   push:
     paths:
