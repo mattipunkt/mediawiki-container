@@ -43,6 +43,7 @@ RUN COMPOSER=composer.local.json composer require \
 
 RUN git clone \
     --depth 1 \
+    --branch REL1_46 \
     https://gerrit.wikimedia.org/r/mediawiki/extensions/MobileFrontend.git \
     extensions/MobileFrontend
 
