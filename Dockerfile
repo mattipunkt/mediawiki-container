@@ -38,6 +38,15 @@ RUN COMPOSER=composer.local.json composer require \
         --no-interaction
 
 # --------------------------------------------------
+# MobileFrontend
+# --------------------------------------------------
+
+RUN git clone \
+    --depth 1 \
+    https://gerrit.wikimedia.org/r/mediawiki/extensions/MobileFrontend.git \
+    extensions/MobileFrontend
+
+# --------------------------------------------------
 # PandocUltimateConverter
 # --------------------------------------------------
 
@@ -49,4 +58,3 @@ RUN git clone \
     https://github.com/Griboedow/PandocUltimateConverter.git \
     extensions/PandocUltimateConverter \
     && rm -rf extensions/PandocUltimateConverter/.git
-
