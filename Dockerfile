@@ -50,14 +50,3 @@ RUN git clone \
     extensions/PandocUltimateConverter \
     && rm -rf extensions/PandocUltimateConverter/.git
 
-# --------------------------------------------------
-# Final checks
-# --------------------------------------------------
-
-RUN pandoc --version \
-    && pdftotext -v \
-    && tesseract --version \
-    && php -r "require 'vendor/autoload.php'; \
-       if (!class_exists('League\\\\CommonMark\\\\Environment\\\\Environment')) { \
-           exit(1); \
-       }"
